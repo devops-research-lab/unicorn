@@ -1,25 +1,30 @@
 name: Attach Release Artifacts
-
-on: 
-  release:
-    types:
-      - released
-  workflow_dispatch:
-
+on:
+  push: null
+  workflow_dispatch: null
 jobs:
-  download-artifacts:
+  upload-artifacts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: create artifacts directory
-        run: mkdir artifacts
-        working-directory: ./
-
-      - uses: actions/download-artifact@v3
-        with:
-          path: artifacts
-
-      - name: Display structure of downloaded files
-        run: ls -R
-        working-directory: artifacts
+    - name: Check out code
+      uses: actions/checkout@v2
+    - name: Create artifacts directory
+      run: mkdir artifacts
+      working-directory: ./
+    - name: Upload all artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: all-artifacts
+        path: artifacts
+  download-artifacts:
+    needs: upload-artifacts
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out code
+      uses: actions/checkout@v2
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: all-artifacts
+    - name: Display structure of downloaded files
+      run: ls -R
